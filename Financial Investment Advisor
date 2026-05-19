@@ -1,0 +1,166 @@
+import 'package:flutter/material.dart';
+
+void main() => runApp(InvestmentAdvisorApp());
+
+class InvestmentAdvisorApp extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return MaterialApp(
+      title: 'Financial Investment Advisor',
+      theme: ThemeData(
+        primarySwatch: Colors.blue,
+        visualDensity: VisualDensity.adaptivePlatformDensity,
+      ),
+      home: HomePage(),
+    );
+  }
+}
+
+class HomePage extends StatelessWidget {
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Investment Advisor'),
+      ),
+      body: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          children: [
+            Text(
+              'Welcome to Financial Investment Advisor!',
+              style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+              textAlign: TextAlign.center,
+            ),
+            SizedBox(height: 20),
+
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => TipsPage()),
+                );
+              },
+              child: Text('Investment Tips'),
+            ),
+            SizedBox(height: 10),
+            ElevatedButton(
+              onPressed: () {
+                Navigator.push(
+                  context,
+                  MaterialPageRoute(builder: (context) => CalculatorPage()),
+                );
+              },
+              child: Text('Investment Calculator'),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class TipsPage extends StatelessWidget {
+  final List<String> tips = [
+    'Diversify your portfolio',
+    'Invest for the long term',
+    'Avoid emotional decisions',
+    'Research before investing',
+    'Keep an emergency fund',
+  ];
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+      appBar: AppBar(
+        title: Text('Investment Tips'),
+      ),
+      body: ListView.builder(
+        itemCount: tips.length,
+        itemBuilder: (context, index) {
+          return ListTile(
+            leading: Icon(Icons.lightbulb_outline),
+            title: Text(tips[index]),
+          );
+        },
+      ),
+    );
+  }
+}
+
+class CalculatorPage extends StatefulWidget {
+  @override
+  _CalculatorPageState createState() => _CalculatorPageState();
+}
+
+class _CalculatorPageState extends State<CalculatorPage> {
+  final _amountController = TextEditingController();
+  final _interestController = TextEditingController();
+  final _yearsController = TextEditingController();
+
+  String result = '';
+
+  void calculateInterest() {
+    final principal = double.tryParse(_amountController.text);
+    final rate = double.tryParse(_interestController.text);
+    final years = double.tryParse(_yearsController.text);
+
+    if (principal == null || rate == null || years == null) {
+      setState(() {
+        result = 'Please fill all fields with valid numbers.';
+      });
+      return;
+    }
+
+    double futureValue = principal * (pow(1 + rate / 100, years));
+    setState(() {
+      result = 'Future Value: \$${futureValue.toStringAsFixed(2)}';
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Scaffold(
+        appBar: AppBar(
+          title: Text('Investment Calculator'),
+        ),
+        body: Padding(
+          padding: const EdgeInsets.all(16.0),
+          child: Column(
+            children: [
+              TextField(
+                controller: _amountController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Investment Amount (\$)',
+                ),
+              ),
+              TextField(
+                controller: _interestController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Annual Interest Rate (%)',
+                ),
+              ),
+              TextField(
+                controller: _yearsController,
+                keyboardType: TextInputType.number,
+                decoration: InputDecoration(
+                  labelText: 'Number of Years',
+                ),
+              ),
+              SizedBox(height: 20),
+              ElevatedButton(
+                onPressed: calculateInterest,
+                child: Text('Calculate'),
+              ),
+              SizedBox(height: 20),
+              Text(
+                result,
+                style: TextStyle(fontSize: 18),
+              ),
+            ],
+          ),
+        ));
+  }
+}
